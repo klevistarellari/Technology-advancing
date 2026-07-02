@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Technology, Advancing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0A0E17;
+    --surface: #121826;
+    --surface-2: #1A2333;
+    --line: #232C40;
+    --text: #EDEFF4;
+    --text-dim: #8A93A6;
+    --accent: #5EEAD4;
+    --accent-dim: #2A6E64;
+    --amber: #F5A623;
+  }
+  *{ box-sizing: border-box; margin: 0; padding: 0; }
+  html{ scroll-behavior: smooth; }
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  h1, h2, h3{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .mono{ font-family: 'IBM Plex Mono', monospace; }
+  a{ color: var(--accent); }
+
+  /* ambient signal line */
+  .signal-bg{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.35;
+  }
+
+  .wrap{ max-width: 920px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* NAV */
+  nav{
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10,14,23,0.85);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap{ display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; }
+  .logo{ font-size: 15px; letter-spacing: 0.02em; }
+  .logo .dot{ color: var(--accent); }
+  nav .links{ display: flex; gap: 28px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--text-dim); }
+  nav .links a{ color: var(--text-dim); text-decoration: none; transition: color .2s; }
+  nav .links a:hover{ color: var(--accent); }
+
+  /* HERO */
+  .hero{ padding: 120px 0 100px; position: relative; }
+  .eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .eyebrow::before{
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{ opacity: 1; } 50%{ opacity: 0.3; } }
+
+  .hero h1{
+    font-size: clamp(38px, 6vw, 64px);
+    line-height: 1.08;
+    max-width: 780px;
+  }
+  .hero h1 .accent{ color: var(--accent); }
+  .hero p{
+    margin-top: 24px;
+    font-size: 18px;
+    color: var(--text-dim);
+    max-width: 560px;
+  }
+
+  /* STAT ROW */
+  .stats{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 56px;
+  }
+  .stat{ background: var(--surface); padding: 24px 20px; }
+  .stat .num{ font-family: 'IBM Plex Mono', monospace; font-size: 28px; color: var(--accent); }
+  .stat .label{ font-size: 13px; color: var(--text-dim); margin-top: 6px; }
+
+  /* SECTION HEADER */
+  section{ padding: 90px 0; border-top: 1px solid var(--line); }
+  .section-head{ margin-bottom: 48px; }
+  .section-head .tag{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+  .section-head h2{ font-size: clamp(26px, 4vw, 36px); }
+  .section-head p{ color: var(--text-dim); margin-top: 12px; max-width: 560px; }
+
+  /* AREAS GRID */
+  .areas{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .area-card{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 26px;
+    text-align: left;
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: border-color .25s, transform .25s, background .25s;
+  }
+  .area-card:hover{ border-color: var(--accent-dim); transform: translateY(-3px); }
+  .area-card:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+  .area-card .icon{
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+    margin-bottom: 18px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+  }
+  .area-card h3{ font-size: 17px; margin-bottom: 8px; }
+  .area-card p{ font-size: 14px; color: var(--text-dim); }
+  .area-card .expand{
+    margin-top: 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* MODAL */
+  .modal-overlay{
+    position: fixed; inset: 0;
+    background: rgba(6,9,15,0.7);
+    backdrop-filter: blur(3px);
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 60px 20px;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease;
+    overflow-y: auto;
+  }
+  .modal-overlay.open{ opacity: 1; pointer-events: auto; }
+  .modal{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    max-width: 560px;
+    width: 100%;
+    padding: 36px;
+    position: relative;
+    transform: translateY(10px);
+    transition: transform .25s ease;
+  }
+  .modal-overlay.open .modal{ transform: translateY(0); }
+  .modal .icon{
+    width: 40px; height: 40px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+    margin-bottom: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+  }
+  .modal h3{ font-size: 22px; margin-bottom: 14px; }
+  .modal p{ font-size: 14.5px; color: var(--text-dim); margin-bottom: 14px; }
+  .modal .stat-line{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 18px;
+  }
+  .modal-close{
+    position: absolute; top: 20px; right: 20px;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color .2s, color .2s;
+  }
+  .modal-close:hover{ border-color: var(--accent); color: var(--accent); }
+
+  /* TIMELINE */
+  .timeline{ position: relative; padding-left: 28px; }
+  .timeline::before{
+    content: '';
+    position: absolute;
+    left: 4px; top: 6px; bottom: 6px;
+    width: 1px;
+    background: linear-gradient(var(--accent), var(--line));
+  }
+  .tl-item{ position: relative; padding-bottom: 40px; }
+  .tl-item:last-child{ padding-bottom: 0; }
+  .tl-item::before{
+    content: '';
+    position: absolute;
+    left: -28px; top: 4px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+  }
+  .tl-year{ font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--accent); margin-bottom: 4px; }
+  .tl-item h3{ font-size: 17px; margin-bottom: 6px; }
+  .tl-item p{ font-size: 14px; color: var(--text-dim); max-width: 520px; }
+
+  /* CLOSING */
+  .closing{ text-align: left; }
+  .closing h2{ font-size: clamp(26px, 4vw, 38px); max-width: 640px; }
+  .closing p{ color: var(--text-dim); margin-top: 16px; max-width: 520px; }
+  .closing .cta{
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 28px;
+    padding: 12px 20px;
+    border: 1px solid var(--accent-dim);
+    border-radius: 8px;
+    color: var(--accent);
+    text-decoration: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    transition: background .2s, border-color .2s;
+  }
+  .closing .cta:hover{ background: rgba(94,234,212,0.08); border-color: var(--accent); }
+
+  footer{
+    border-top: 1px solid var(--line);
+    padding: 28px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+
+  /* reveal on scroll */
+  .reveal{ opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.visible{ opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior: auto; }
+    .reveal{ opacity: 1; transform: none; transition: none; }
+    .eyebrow::before{ animation: none; }
+  }
+
+  @media (max-width: 640px){
+    .stats{ grid-template-columns: 1fr; }
+    nav .links{ display: none; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="signal-bg" viewBox="0 0 1000 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <path id="signal-path" d="M0,150 C 200,50 300,250 500,150 S 800,300 1000,180" stroke="#5EEAD4" stroke-width="1" fill="none" opacity="0.25"/>
+  <path d="M0,650 C 250,750 350,550 550,650 S 850,500 1000,620" stroke="#5EEAD4" stroke-width="1" fill="none" opacity="0.15"/>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <div class="logo mono">signal<span class="dot">.</span>tech</div>
+    <div class="links">
+      <a href="#origin">Origins</a>
+      <a href="#areas">Fronts</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#future">What's next</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Live progress feed</div>
+    <h1 class="reveal">Technology doesn't arrive. <span class="accent">It compounds.</span></h1>
+    <p class="reveal">Every year, computers get faster, tools get smarter, and ideas that sounded impossible a decade ago become ordinary. Here's a simple look at how technology keeps moving forward — and where it's headed next.</p>
+
+    <div class="stats reveal">
+      <div class="stat">
+        <div class="num">2x</div>
+        <div class="label">Computing power roughly doubles every couple of years</div>
+      </div>
+      <div class="stat">
+        <div class="num">5.4B</div>
+        <div class="label">People now connected to the internet worldwide</div>
+      </div>
+      <div class="stat">
+        <div class="num">24/7</div>
+        <div class="label">AI systems are trained and improved around the clock</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="areas">
+    <div class="section-head reveal">
+      <div class="tag">Where it's happening</div>
+      <h2>Five fronts of advancement</h2>
+      <p>Technology isn't one thing — it's many fields moving together. These are the areas changing the fastest right now.</p>
+    </div>
+
+    <div class="areas">
+      <button class="area-card reveal" data-front="ai">
+        <div class="icon">AI</div>
+        <h3>Artificial Intelligence</h3>
+        <p>Software that learns from data instead of following fixed rules — now writing, translating, and reasoning at near-human levels.</p>
+        <div class="expand">Learn more →</div>
+      </button>
+      <button class="area-card reveal" data-front="cpu">
+        <div class="icon">CPU</div>
+        <h3>Computing Power</h3>
+        <p>Chips keep getting smaller and faster, letting devices do more while using less energy and space.</p>
+        <div class="expand">Learn more →</div>
+      </button>
+      <button class="area-card reveal" data-front="net">
+        <div class="icon">NET</div>
+        <h3>Connectivity</h3>
+        <p>Faster networks and satellite internet are bringing more of the world online, even in remote places.</p>
+        <div class="expand">Learn more →</div>
+      </button>
+      <button class="area-card reveal" data-front="bio">
+        <div class="icon">BIO</div>
+        <h3>Health & Biotech</h3>
+        <p>Gene editing, faster drug design, and wearable sensors are changing how we prevent and treat disease.</p>
+        <div class="expand">Learn more →</div>
+      </button>
+      <button class="area-card reveal" data-front="nrg">
+        <div class="icon">NRG</div>
+        <h3>Energy & Space</h3>
+        <p>Cheaper solar and batteries, plus reusable rockets, are making clean energy and space travel far more affordable.</p>
+        <div class="expand">Learn more →</div>
+      </button>
+    </div>
+  </section>
+
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+      <div class="icon" id="modal-icon"></div>
+      <h3 id="modal-title"></h3>
+      <p id="modal-body"></p>
+      <p id="modal-body-2"></p>
+      <div class="stat-line mono" id="modal-stat"></div>
+    </div>
+  </div>
+
+  <section id="origin">
+    <div class="section-head reveal">
+      <div class="tag">Where it started</div>
+      <h2>From gears to circuits</h2>
+      <p>Technology didn't begin with computers. It began with simple tools built to save effort — and each one made the next invention possible.</p>
+    </div>
+
+    <div class="areas">
+      <div class="area-card reveal">
+        <div class="icon">1</div>
+        <h3>Mechanical beginnings</h3>
+        <p>Early calculators and looms in the 1800s used gears and punched cards to automate repetitive work — the first machines that could "follow instructions."</p>
+      </div>
+      <div class="area-card reveal">
+        <div class="icon">2</div>
+        <h3>Electricity changes everything</h3>
+        <p>In the early 1900s, electric power let machines run faster and smaller circuits replaced bulky mechanical parts, setting the stage for computing.</p>
+      </div>
+      <div class="area-card reveal">
+        <div class="icon">3</div>
+        <h3>The first computers</h3>
+        <p>1940s vacuum-tube computers filled entire rooms and could barely do what a modern calculator does — but they proved the idea worked.</p>
+      </div>
+      <div class="area-card reveal">
+        <div class="icon">4</div>
+        <h3>Shrinking and speeding up</h3>
+        <p>Transistors, then microchips, packed that room-sized power onto a fingernail-sized surface — starting the pattern of doubling that still drives progress today.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="timeline">
+    <div class="section-head reveal">
+      <div class="tag">A short history</div>
+      <h2>How we got here</h2>
+      <p>A quick timeline of moments that changed the pace of technology.</p>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-year">1958</div>
+        <h3>The microchip</h3>
+        <p>Circuits shrink onto a single chip, laying the foundation for every computer that follows.</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">1991</div>
+        <h3>The World Wide Web</h3>
+        <p>The internet opens to the public, connecting people and information globally for the first time.</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">2007</div>
+        <h3>The smartphone</h3>
+        <p>A computer, camera, and phone merge into one device that fits in a pocket.</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">2012</div>
+        <h3>Deep learning takes off</h3>
+        <p>Neural networks start outperforming older methods at recognizing images and speech.</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">2022</div>
+        <h3>Everyday AI</h3>
+        <p>Chat-based AI tools become widely available, putting powerful models in anyone's hands.</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">Now</div>
+        <h3>What's next</h3>
+        <p>AI, robotics, and biotech begin combining — each advance making the next one arrive faster.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="future">
+    <div class="section-head reveal">
+      <div class="tag">Looking ahead</div>
+      <h2>Where it's likely headed</h2>
+      <p>No one can predict the future exactly, but a few directions are already taking shape based on where research and investment are focused today.</p>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-year">Near-term</div>
+        <h3>AI becomes a daily co-worker</h3>
+        <p>AI tools move from answering questions to handling full tasks — booking, writing, coding, and researching largely on their own.</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">Near-term</div>
+        <h3>Cheaper, cleaner energy</h3>
+        <p>Solar panels and batteries keep getting cheaper, making clean power the default choice rather than the expensive one.</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">Mid-term</div>
+        <h3>Personalized medicine</h3>
+        <p>Treatments and drugs get tailored to a person's own genes, rather than a one-size-fits-all dose for everyone.</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">Mid-term</div>
+        <h3>Robots leave the factory</h3>
+        <p>More capable, affordable robots start showing up in homes, hospitals, and warehouses — not just assembly lines.</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">Long-term</div>
+        <h3>Computing beyond silicon</h3>
+        <p>Quantum and other new types of computing could eventually solve problems ordinary computers never could — from medicine to materials science.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="closing" class="closing">
+    <div class="reveal">
+      <div class="section-head" style="margin-bottom:0;">
+        <div class="tag">Why it matters</div>
+        <h2>The pace itself is the story.</h2>
+        <p>What used to take a generation now takes a few years. Each advance makes the next one arrive faster — staying curious about where technology is headed helps you use it well, not just keep up with it.</p>
+      </div>
+      <a class="cta" href="#origin">↑ Back to the beginning</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>signal.tech — a simple look at progress</span>
+    <span>Built to be short, clear, and worth revisiting</span>
+  </footer>
+</div>
+
+<script>
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+
+  // Front detail content
+  const frontData = {
+    ai: {
+      icon: 'AI',
+      title: 'Artificial Intelligence',
+      body: 'AI systems learn patterns from huge amounts of data instead of being told exact rules to follow. That shift is why AI can now write, translate, recognize images, and hold conversations — tasks that used to require a human.',
+      body2: 'The biggest recent change is scale: bigger models, trained on more data, with more computing power, keep getting noticeably better at reasoning and understanding context — not just repeating patterns.',
+      stat: '→ Next up: AI moving from answering questions to completing full tasks on its own.'
+    },
+    cpu: {
+      icon: 'CPU',
+      title: 'Computing Power',
+      body: 'Since the 1960s, engineers have kept finding ways to pack more transistors onto the same size chip. Smaller transistors mean faster processing and lower energy use — the trend behind every device getting more powerful each year.',
+      body2: 'Traditional silicon chips are approaching physical limits, so companies are now exploring new chip designs, 3D stacking, and specialized processors built just for AI workloads to keep the pace going.',
+      stat: '→ Next up: chips built for specific jobs, like AI or energy efficiency, rather than general use.'
+    },
+    net: {
+      icon: 'NET',
+      title: 'Connectivity',
+      body: 'The internet started as a handful of connected university computers in the 1960s. Today, fiber-optic cables and mobile networks link most of the planet, moving data at speeds unimaginable a generation ago.',
+      body2: 'The next frontier is reaching the places cables can\'t easily go. Low-orbit satellite networks are now beaming internet access to remote regions, ships, and airplanes.',
+      stat: '→ Next up: near-total global coverage, even in places with no traditional infrastructure.'
+    },
+    bio: {
+      icon: 'BIO',
+      title: 'Health & Biotech',
+      body: 'Understanding DNA has gone from a decades-long research project to something a lab can do in a day. That speed now lets scientists design treatments aimed at a person\'s specific genetic makeup.',
+      body2: 'Wearable sensors add another layer, tracking heart rate, sleep, and blood signals continuously — catching problems earlier than an annual check-up ever could.',
+      stat: '→ Next up: treatments personalized to your own genes, not just your diagnosis.'
+    },
+    nrg: {
+      icon: 'NRG',
+      title: 'Energy & Space',
+      body: 'Solar panel and battery costs have dropped dramatically over the past two decades, making clean energy cheaper than fossil fuels in many parts of the world for the first time.',
+      body2: 'In parallel, reusable rockets have cut the cost of reaching space by a huge margin, opening the door to more frequent launches, satellite networks, and future exploration.',
+      stat: '→ Next up: clean energy as the default choice, and space travel becoming routine.'
+    }
+  };
+
+  const overlay = document.getElementById('modal-overlay');
+  const modalIcon = document.getElementById('modal-icon');
+  const modalTitle = document.getElementById('modal-title');
+  const modalBody = document.getElementById('modal-body');
+  const modalBody2 = document.getElementById('modal-body-2');
+  const modalStat = document.getElementById('modal-stat');
+  const modalClose = document.getElementById('modal-close');
+  let lastFocused = null;
+
+  function openModal(key){
+    const d = frontData[key];
+    if(!d) return;
+    modalIcon.textContent = d.icon;
+    modalTitle.textContent = d.title;
+    modalBody.textContent = d.body;
+    modalBody2.textContent = d.body2;
+    modalStat.textContent = d.stat;
+    overlay.classList.add('open');
+    lastFocused = document.activeElement;
+    modalClose.focus();
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(){
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+    if(lastFocused) lastFocused.focus();
+  }
+
+  document.querySelectorAll('.area-card').forEach(card => {
+    card.addEventListener('click', () => openModal(card.dataset.front));
+  });
+
+  modalClose.addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e) => {
+    if(e.target === overlay) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && overlay.classList.contains('open')) closeModal();
+  });
+</script>
+
+</body>
+</html>
